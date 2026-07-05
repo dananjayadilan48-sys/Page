@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sole & Stitch — Sneaker Shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1b1a;
+    --ink-2:#252320;
+    --paper:#ede7dd;
+    --paper-dim:#c9c2b3;
+    --lace:#c1272d;
+    --sole:#2e5aac;
+    --tan:#a9906f;
+    --stitch:#6b6459;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Bebas Neue',sans-serif; letter-spacing:.04em;}
+
+  /* ---------- Topbar ---------- */
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px;
+    border-bottom:1px dashed var(--tan);
+    position:sticky; top:0; background:var(--ink); z-index:20;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:28px; letter-spacing:.06em;
+  }
+  .brand .box-icon{
+    width:22px; height:16px; border:2px solid var(--lace); position:relative; border-radius:1px;
+  }
+  .brand .box-icon::after{
+    content:""; position:absolute; left:0; right:0; top:5px; height:1px; background:var(--lace);
+  }
+  nav.acct{display:flex; align-items:center; gap:14px; font-size:14px;}
+  #userChip{color:var(--paper-dim); font-family:'JetBrains Mono',monospace; font-size:12px;}
+  button, .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px;
+    background:transparent; color:var(--paper); border:1px solid var(--tan);
+    padding:9px 16px; border-radius:var(--radius); cursor:pointer;
+    letter-spacing:.02em;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  button:hover, .btn:hover{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
+  button.primary{ background:var(--lace); border-color:var(--lace); color:var(--paper); }
+  button.primary:hover{ background:#e13640; border-color:#e13640; color:var(--paper); }
+  button:disabled{ opacity:.4; cursor:not-allowed; }
+  button.primary:hover:disabled{ background:var(--lace); }
+
+  /* ---------- Hero: shoebox lid ---------- */
+  .hero{
+    position:relative;
+    padding:70px 32px 50px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    border-bottom:1px solid var(--ink-2);
+    overflow:hidden;
+  }
+  .hero .lid{
+    border:2px solid var(--tan);
+    padding:34px 46px;
+    position:relative;
+    background:
+      repeating-linear-gradient(135deg, rgba(169,144,111,.06) 0 2px, transparent 2px 14px);
+  }
+  .hero .lid::before, .hero .lid::after{
+    content:""; position:absolute; left:14px; right:14px; height:1px; background:var(--tan); opacity:.5;
+  }
+  .hero .lid::before{ top:8px; }
+  .hero .lid::after{ bottom:8px; }
+  .hero h1{
+    margin:0; font-size:clamp(48px,9vw,108px); line-height:.9;
+    text-transform:uppercase;
+  }
+  .hero h1 span{ color:var(--lace); }
+  .hero p.tag{
+    margin:14px 0 0; color:var(--paper-dim); font-size:15px; max-width:520px;
+  }
+  .hero .stamp{
+    margin-top:22px; display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    color:var(--sole); border:1px solid var(--sole); padding:6px 12px; border-radius:20px;
+    text-transform:uppercase;
+  }
+  .stamp .dot{ width:6px; height:6px; border-radius:50%; background:var(--sole); }
+
+  /* ---------- Auth panel ---------- */
+  .authwrap{ padding:40px 32px; display:flex; justify-content:center; }
+  .authcard{
+    width:100%; max-width:420px;
+    border:1px solid var(--tan);
+    background:var(--ink-2);
+  }
+  .authcard .tabs{ display:flex; }
+  .authcard .tabs button{
+    flex:1; border:none; border-bottom:2px solid transparent; border-radius:0;
+    background:transparent; padding:14px; color:var(--paper-dim);
+  }
+  .authcard .tabs button.active{ color:var(--paper); border-bottom-color:var(--lace); }
+  .authcard form{ padding:22px; display:none; flex-direction:column; gap:12px; }
+  .authcard form.active{ display:flex; }
+  .authcard input{
+    background:var(--ink); border:1px solid var(--stitch); color:var(--paper);
+    padding:11px 12px; border-radius:var(--radius); font-family:'Inter',sans-serif; font-size:14px;
+  }
+  .authcard input:focus{ outline:2px solid var(--sole); outline-offset:1px; }
+  .authcard .msg{ font-size:12.5px; min-height:16px; font-family:'JetBrains Mono',monospace; }
+  .authcard .msg.err{ color:var(--lace); }
+  .authcard .msg.ok{ color:#6bbf7d; }
+  .loggedin{ padding:22px; display:none; flex-direction:column; gap:10px; align-items:center; text-align:center; }
+  .loggedin.active{ display:flex; }
+  .loggedin .welcome{ font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:.03em; }
+
+  /* ---------- Section headers ---------- */
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding:0 32px; margin:10px 0 18px;
+  }
+  .section-head h2{ font-family:'Bebas Neue',sans-serif; font-size:34px; margin:0; letter-spacing:.03em; }
+  .section-head .count{ color:var(--paper-dim); font-family:'JetBrains Mono',monospace; font-size:12px; }
+
+  /* ---------- Product grid: shoebox labels ---------- */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:22px; padding:0 32px 60px;
+  }
+  .card{
+    border:1px dashed var(--tan);
+    position:relative;
+    background:var(--ink-2);
+    padding:16px;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .card:hover{ border-color:var(--paper); transform:translateY(-3px); }
+  .card .corner-tag{
+    position:absolute; top:-1px; right:-1px;
+    background:var(--lace); color:var(--paper);
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.06em;
+    padding:4px 8px;
+  }
+  .card img{
+    width:100%; height:150px; object-fit:cover; border:1px solid var(--stitch);
+    background:var(--ink);
+  }
+  .card h3{ font-family:'Bebas Neue',sans-serif; font-size:22px; margin:12px 0 2px; letter-spacing:.02em; }
+  .card .brand-line{ color:var(--paper-dim); font-size:12px; margin-bottom:8px; }
+  .card .sku{ color:var(--stitch); font-family:'JetBrains Mono',monospace; font-size:10.5px; }
+  .card .price-row{ display:flex; align-items:center; justify-content:space-between; margin-top:10px; }
+  .card .price{ font-family:'JetBrains Mono',monospace; font-size:18px; color:var(--sole); }
+  .card .stock{ font-size:11px; color:var(--paper-dim); }
+  .card .stock.low{ color:var(--lace); }
+  .card select{
+    background:var(--ink); color:var(--paper); border:1px solid var(--stitch);
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:6px; border-radius:var(--radius);
+    margin-top:10px; width:100%;
+  }
+  .card button.add{ width:100%; margin-top:8px; }
+
+  .empty{
+    text-align:center; padding:60px 20px; color:var(--paper-dim);
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+  }
+
+  /* ---------- Cart drawer ---------- */
+  .cart-toggle{
+    position:fixed; bottom:24px; right:24px; z-index:30;
+    border-radius:30px; padding:12px 20px; display:flex; align-items:center; gap:8px;
+  }
+  .cart-toggle .badge{
+    background:var(--lace); color:var(--paper); border-radius:20px; font-size:11px;
+    padding:2px 7px; font-family:'JetBrains Mono',monospace;
+  }
+  .drawer{
+    position:fixed; top:0; right:-380px; width:360px; height:100%;
+    background:var(--ink-2); border-left:1px solid var(--tan);
+    transition:right .25s ease; z-index:40; display:flex; flex-direction:column;
+  }
+  .drawer.open{ right:0; }
+  .drawer .dhead{ padding:20px; border-bottom:1px dashed var(--tan); display:flex; justify-content:space-between; align-items:center; }
+  .drawer .dhead h3{ font-family:'Bebas Neue',sans-serif; font-size:24px; margin:0; }
+  .drawer .items{ flex:1; overflow-y:auto; padding:12px 20px; display:flex; flex-direction:column; gap:12px; }
+  .drawer .item{ display:flex; justify-content:space-between; font-size:13px; border-bottom:1px solid var(--ink); padding-bottom:10px; }
+  .drawer .item .meta{ color:var(--paper-dim); font-size:11px; font-family:'JetBrains Mono',monospace; }
+  .drawer .footer{ padding:18px 20px; border-top:1px dashed var(--tan); }
+  .drawer .total-row{ display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; margin-bottom:12px; }
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:35;}
+  .overlay.show{ opacity:1; pointer-events:auto; }
+
+  footer{ text-align:center; padding:30px; color:var(--stitch); font-size:12px; font-family:'JetBrains Mono',monospace; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+  @media (max-width:520px){
+    header.topbar{ padding:14px 18px; }
+    .hero{ padding:46px 18px 34px; }
+    .hero .lid{ padding:22px 18px; }
+    .section-head, .grid{ padding-left:18px; padding-right:18px; }
+    .drawer{ width:100%; right:-100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="box-icon"></span> SOLE &amp; STITCH</div>
+  <nav class="acct">
+    <span id="userChip"></span>
+    <button id="logoutBtn" style="display:none;">Log out</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="lid">
+    <h1>Every pair<br><span>tells a story.</span></h1>
+    <p class="tag">A shelf of hand-picked sneakers, laced up and ready. Sign in to reserve a pair before the shelf empties.</p>
+    <div class="stamp"><span class="dot"></span> live inventory · asia-southeast1</div>
+  </div>
+</section>
+
+<div class="authwrap" id="authWrap">
+  <div class="authcard">
+    <div class="tabs">
+      <button id="tabLogin" class="active">Log in</button>
+      <button id="tabSignup">Sign up</button>
+    </div>
+
+    <form id="loginForm" class="active">
+      <input type="email" id="loginEmail" placeholder="Email" required autocomplete="email">
+      <input type="password" id="loginPass" placeholder="Password" required autocomplete="current-password">
+      <button type="submit" class="primary">Log in</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+
+    <form id="signupForm">
+      <input type="text" id="signupName" placeholder="Name" required autocomplete="name">
+      <input type="email" id="signupEmail" placeholder="Email" required autocomplete="email">
+      <input type="password" id="signupPass" placeholder="Password (min 6 characters)" required autocomplete="new-password" minlength="6">
+      <button type="submit" class="primary">Create account</button>
+      <div class="msg" id="signupMsg"></div>
+    </form>
+
+    <div class="loggedin" id="loggedInPanel">
+      <div class="welcome">Welcome back, <span id="welcomeName"></span></div>
+      <div class="mono" style="color:var(--paper-dim); font-size:12px;" id="welcomeEmail"></div>
+      <button id="viewOrdersBtn" style="margin-top:6px;">View my orders</button>
+    </div>
+  </div>
+</div>
+
+<div class="section-head">
+  <h2>On the shelf</h2>
+  <span class="count mono" id="shelfCount">0 pairs</span>
+</div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="emptyMsg" style="display:none;">// shelf is empty — check back soon</div>
+
+<footer>Sole &amp; Stitch — a demo storefront running on Firebase Realtime Database.</footer>
+
+<button class="btn primary cart-toggle" id="cartToggle">
+  Cart <span class="badge" id="cartCount">0</span>
+</button>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="dhead">
+    <h3>Your cart</h3>
+    <button id="closeDrawer">Close</button>
+  </div>
+  <div class="items" id="cartItems"></div>
+  <div class="footer">
+    <div class="total-row"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <button class="primary" id="checkoutBtn" style="width:100%;">Reserve pairs</button>
+    <div class="msg" id="checkoutMsg" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    signOut, onAuthStateChanged, updateProfile
+  } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import {
+    getDatabase, ref, onValue, push, set, get
+  } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDtKPIx7a_ldyCuWHw_CwPCPa4XMU2WeuU",
+    authDomain: "lavender20-9a9e7.firebaseapp.com",
+    projectId: "lavender20-9a9e7",
+    storageBucket: "lavender20-9a9e7.firebasestorage.app",
+    messagingSenderId: "338864324924",
+    appId: "1:338864324924:web:50e849203284d187395e39",
+    measurementId: "G-KWMDB5FDMW",
+    databaseURL: "https://lavender20-9a9e7-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  try { getAnalytics(app); } catch (e) { /* analytics unavailable in some contexts */ }
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  // ---------- Elements ----------
+  const tabLogin = document.getElementById('tabLogin');
+  const tabSignup = document.getElementById('tabSignup');
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
+  const loggedInPanel = document.getElementById('loggedInPanel');
+  const authWrap = document.getElementById('authWrap');
+  const userChip = document.getElementById('userChip');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const welcomeName = document.getElementById('welcomeName');
+  const welcomeEmail = document.getElementById('welcomeEmail');
+
+  tabLogin.addEventListener('click', () => switchTab('login'));
+  tabSignup.addEventListener('click', () => switchTab('signup'));
+  function switchTab(which){
+    tabLogin.classList.toggle('active', which==='login');
+    tabSignup.classList.toggle('active', which==='signup');
+    loginForm.classList.toggle('active', which==='login');
+    signupForm.classList.toggle('active', which==='signup');
+  }
+
+  // ---------- Sign up ----------
+  signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const pass = document.getElementById('signupPass').value;
+    const msg = document.getElementById('signupMsg');
+    msg.textContent = ''; msg.className = 'msg';
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      msg.textContent = 'Account created.'; msg.className = 'msg ok';
+    } catch (err) {
+      msg.textContent = friendlyError(err); msg.className = 'msg err';
+    }
+  });
+
+  // ---------- Log in ----------
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const msg = document.getElementById('loginMsg');
+    msg.textContent = ''; msg.className = 'msg';
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+      msg.textContent = friendlyError(err); msg.className = 'msg err';
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => signOut(auth));
+
+  function friendlyError(err){
+    const code = (err && err.code) || '';
+    if (code.includes('email-already-in-use')) return 'That email is already registered.';
+    if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) return 'Incorrect email or password.';
+    if (code.includes('weak-password')) return 'Password should be at least 6 characters.';
+    if (code.includes('invalid-email')) return 'That email address looks invalid.';
+    return 'Something went wrong. Please try again.';
+  }
+
+  let currentUser = null;
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (user) {
+      authWrap.style.display = 'flex';
+      loginForm.classList.remove('active');
+      signupForm.classList.remove('active');
+      loggedInPanel.classList.add('active');
+      welcomeName.textContent = user.displayName || 'friend';
+      welcomeEmail.textContent = user.email;
+      userChip.textContent = user.email;
+      logoutBtn.style.display = 'inline-block';
+    } else {
+      loggedInPanel.classList.remove('active');
+      switchTab('login');
+      userChip.textContent = '';
+      logoutBtn.style.display = 'none';
+    }
+    renderCart();
+  });
+
+  document.getElementById('viewOrdersBtn').addEventListener('click', async () => {
+    if (!currentUser) return;
+    const snap = await get(ref(db, 'orders/' + currentUser.uid));
+    if (!snap.exists()) { alert('No orders yet.'); return; }
+    const orders = snap.val();
+    const lines = Object.values(orders).map(o =>
+      `${new Date(o.createdAt).toLocaleString()} — $${o.total.toFixed(2)} (${o.items.length} item${o.items.length>1?'s':''})`
+    );
+    alert('Your orders:\n\n' + lines.join('\n'));
+  });
+
+  // ---------- Product grid ----------
+  const grid = document.getElementById('grid');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const shelfCount = document.getElementById('shelfCount');
+  let shoes = {};
+
+  onValue(ref(db, 'shoes'), (snap) => {
+    shoes = snap.val() || {};
+    renderGrid();
+  });
+
+  function renderGrid(){
+    const ids = Object.keys(shoes);
+    shelfCount.textContent = ids.length + (ids.length === 1 ? ' pair' : ' pairs');
+    grid.innerHTML = '';
+    emptyMsg.style.display = ids.length ? 'none' : 'block';
+
+    ids.forEach(id => {
+      const s = shoes[id];
+      const sizes = (s.sizes || '').split(',').map(x => x.trim()).filter(Boolean);
+      const stock = Number(s.stock ?? 0);
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <span class="corner-tag">${escapeHtml(s.brand || 'SOLE')}</span>
+        <img src="${escapeAttr(s.image) || 'https://placehold.co/300x200?text=No+Image'}" alt="${escapeAttr(s.name)}" loading="lazy">
+        <h3>${escapeHtml(s.name || 'Unnamed')}</h3>
+        <div class="brand-line">${escapeHtml(s.brand || '')}</div>
+        <div class="sku">SKU ${escapeHtml(id.slice(0,8).toUpperCase())}</div>
+        <div class="price-row">
+          <span class="price">$${Number(s.price || 0).toFixed(2)}</span>
+          <span class="stock ${stock <= 3 ? 'low' : ''}">${stock > 0 ? stock + ' left' : 'sold out'}</span>
+        </div>
+        ${sizes.length ? `<select data-id="${id}">${sizes.map(sz => `<option value="${escapeAttr(sz)}">Size ${escapeHtml(sz)}</option>`).join('')}</select>` : ''}
+        <button class="add" data-id="${id}" ${stock <= 0 ? 'disabled' : ''}>${stock <= 0 ? 'Sold out' : 'Add to cart'}</button>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('button.add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const select = grid.querySelector(`select[data-id="${id}"]`);
+        const size = select ? select.value : null;
+        addToCart(id, size);
+      });
+    });
+  }
+
+  function escapeHtml(str){
+    return String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function escapeAttr(str){ return escapeHtml(str); }
+
+  // ---------- Cart ----------
+  let cart = [];
+  const cartToggle = document.getElementById('cartToggle');
+  const drawer = document.getElementById('drawer');
+  const overlay = document.getElementById('overlay');
+  const closeDrawer = document.getElementById('closeDrawer');
+  const cartCount = document.getElementById('cartCount');
+  const cartItems = document.getElementById('cartItems');
+  const cartTotal = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const checkoutMsg = document.getElementById('checkoutMsg');
+
+  cartToggle.addEventListener('click', () => { drawer.classList.add('open'); overlay.classList.add('show'); });
+  overlay.addEventListener('click', closeDrawerFn);
+  closeDrawer.addEventListener('click', closeDrawerFn);
+  function closeDrawerFn(){ drawer.classList.remove('open'); overlay.classList.remove('show'); }
+
+  function addToCart(id, size){
+    if (!currentUser) { authWrap.scrollIntoView({behavior:'smooth'}); switchTab('login'); return; }
+    const shoe = shoes[id];
+    if (!shoe) return;
+    cart.push({ id, size, name: shoe.name, brand: shoe.brand, price: Number(shoe.price || 0) });
+    renderCart();
+    drawer.classList.add('open'); overlay.classList.add('show');
+  }
+
+  function renderCart(){
+    cartCount.textContent = cart.length;
+    cartItems.innerHTML = cart.length ? '' : '<div class="meta">Your cart is empty.</div>';
+    let total = 0;
+    cart.forEach((item, idx) => {
+      total += item.price;
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `
+        <div>
+          <div>${escapeHtml(item.name)}</div>
+          <div class="meta">${escapeHtml(item.brand || '')}${item.size ? ' · Size ' + escapeHtml(item.size) : ''}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="mono">$${item.price.toFixed(2)}</span>
+          <button data-idx="${idx}" class="rm" style="padding:4px 8px; font-size:11px;">✕</button>
+        </div>`;
+      cartItems.appendChild(row);
+    });
+    cartTotal.textContent = '$' + total.toFixed(2);
+    cartItems.querySelectorAll('.rm').forEach(btn => {
+      btn.addEventListener('click', () => { cart.splice(Number(btn.dataset.idx), 1); renderCart(); });
+    });
+    checkoutBtn.disabled = cart.length === 0;
+  }
+
+  checkoutBtn.addEventListener('click', async () => {
+    checkoutMsg.textContent = ''; checkoutMsg.className = 'msg';
+    if (!currentUser) { checkoutMsg.textContent = 'Please log in first.'; checkoutMsg.className = 'msg err'; return; }
+    if (cart.length === 0) return;
+    const total = cart.reduce((sum, i) => sum + i.price, 0);
+    try {
+      const orderRef = push(ref(db, 'orders/' + currentUser.uid));
+      await set(orderRef, {
+        items: cart,
+        total,
+        createdAt: Date.now(),
+        email: currentUser.email
+      });
+      cart = [];
+      renderCart();
+      checkoutMsg.textContent = 'Reserved! We\u2019ll email you shortly.'; checkoutMsg.className = 'msg ok';
+    } catch (err) {
+      checkoutMsg.textContent = 'Could not place order. Try again.'; checkoutMsg.className = 'msg err';
+    }
+  });
+</script>
+</body>
+</html>
